@@ -7,15 +7,15 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
+      --bg: #0b1120;
+      --card: #151f32;
+      --card-2: #090e1a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f59e0b;
       --ok: #16a34a;
       --danger: #dc2626;
-      --border: rgba(255,255,255,0.12);
+      --border: rgba(255,255,255,0.14);
     }
     * { box-sizing: border-box; }
     body {
@@ -23,139 +23,232 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 18px;
     }
-    .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
+    .container { max-width: 1220px; margin: 0 auto; display: grid; gap: 16px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; background: var(--card); padding: 16px 20px; border-radius: 12px;
+      gap: 12px; background: var(--card); padding: 14px 18px; border-radius: 12px;
       border: 1px solid var(--border);
     }
-    h1 { margin: 0; font-size: 1.3rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px 20px;
+      border-radius: 12px; padding: 16px 18px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
-    input[type="text"], input[type="file"], input[type="color"] {
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; color: #f8fafc; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="file"], input[type="color"], select, input[type="range"] {
       width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: #090e1a !important;
+      color: #ffffff !important;
+      margin-bottom: 11px;
+      font-size: 0.92rem;
     }
-    input[type="color"] { height: 42px; padding: 3px; cursor: pointer; }
-    .color-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    select option { background: #090e1a; color: #ffffff; }
+    input[type="color"] { height: 40px; padding: 3px; cursor: pointer; }
+    input[type="range"] { padding: 0; height: 28px; cursor: pointer; }
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     button {
-      border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 700;
-      cursor: pointer; color: #fff; background: #334155; font-size: 0.92rem;
+      border: 0; border-radius: 8px; padding: 9px 13px; font-weight: 700;
+      cursor: pointer; color: #fff; background: #334155; font-size: 0.88rem;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    button:hover { filter: brightness(1.08); }
-    .btn-show { background: var(--ok); }
-    .btn-hide { background: var(--danger); }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.98); }
+    .btn-show { background: var(--ok); font-size: 0.95rem; padding: 11px 16px; }
+    .btn-hide { background: var(--danger); font-size: 0.95rem; padding: 11px 16px; }
     .btn-accent { background: var(--accent); color: #111827; }
     .status-box {
-      margin-top: 12px; padding: 12px; border-radius: 8px;
+      margin-top: 10px; padding: 12px; border-radius: 8px;
       background: var(--card-2); border: 1px solid var(--border);
+      line-height: 1.45;
     }
     .badge-on { color: #4ade80; font-weight: 800; }
     .badge-off { color: #f87171; font-weight: 800; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
-    th, td {
-      text-align: left; padding: 10px; border-bottom: 1px solid var(--border);
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    tr.active-row { background: rgba(245, 158, 11, 0.22); }
+    .table-wrap { max-height: 380px; overflow: auto; }
+    .url-box { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .url-box input { margin-bottom: 0; font-size: 0.82rem; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: rgba(245,158,11,0.16); color: #fbbf24; font-size: 0.78rem; font-weight: 700;
     }
-    tr.active-row { background: rgba(245, 158, 11, 0.18); }
-    .table-wrap { max-height: 420px; overflow: auto; }
-    .url-box {
-      display: flex; gap: 8px; align-items: center; margin-top: 10px;
-    }
-    .url-box input { margin-bottom: 0; font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>🎛️ Painel de Controle — GC Ranch Sorting</h1>
-        <div class="sub">Operação Web • Sincronizado com overlay.html no OBS Studio</div>
+        <h1>🎛️ Painel de Controle Web — GC Ranch Sorting</h1>
+        <div class="sub">15 Layouts 3D • Animações de Entrada/Saída • Nomes Inteligentes • Sincronizado com overlay.html</div>
       </div>
-      <div class="btn-row">
+      <div class="btn-row" style="margin-bottom:0;">
         <button class="btn-accent" onclick="abrirOverlay()">👁️ Abrir Prévia do GC</button>
         <button onclick="copiarLinkOverlay()">🔗 Copiar URL do Overlay</button>
       </div>
     </header>
 
-    <div class="grid-2">
+    <div class="grid-3">
+      <!-- BLOCO 1 -->
       <div class="card">
-        <h2>1. Planilha Excel & Prova</h2>
+        <h2>1. Planilha & Nomes da Passada</h2>
         <label for="arquivoPlanilha">Carregar Planilha (.xlsx, .xls, .csv)</label>
         <input type="file" id="arquivoPlanilha" accept=".xlsx,.xls,.csv" />
 
-        <label for="nomeEvento">Nome do Evento</label>
-        <input type="text" id="nomeEvento" value="2° ETAPA DO 4° CAMPEONATO NQM17" />
+        <label for="modoNome">Regra de Exibição dos Nomes</label>
+        <select id="modoNome">
+          <option value="inteligente" selected>Inteligente: 1º e 2º nome (se longo, 1º e último)</option>
+          <option value="primeiro_segundo">Sempre 1º e 2º nome</option>
+          <option value="primeiro_ultimo">Sempre 1º e último nome</option>
+          <option value="completo">Nome completo da planilha</option>
+        </select>
 
-        <label for="categoriaProva">Categoria / Fase da Prova</label>
-        <input type="text" id="categoriaProva" value="ABERTA LIMITADA TIRA BOI" />
+        <label for="limiteNome">Limite de caracteres antes de abreviar (1º + último)</label>
+        <select id="limiteNome">
+          <option value="18">18 caracteres (bem curto)</option>
+          <option value="22" selected>22 caracteres (padrão recomendado)</option>
+          <option value="26">26 caracteres (médio)</option>
+          <option value="32">32 caracteres (amplo)</option>
+        </select>
 
+        <label>URL do Overlay (para colar no OBS Studio)</label>
         <div class="url-box">
           <input type="text" id="urlOverlay" readonly />
           <button onclick="copiarLinkOverlay()">Copiar</button>
         </div>
       </div>
 
+      <!-- BLOCO 2 -->
       <div class="card">
-        <h2>2. Cores do GC</h2>
-        <div class="btn-row" style="margin-bottom: 12px;">
-          <button onclick="aplicarTema('vermelho')">Tema Vermelho/Ouro</button>
-          <button onclick="aplicarTema('azul')">Tema Azul</button>
-          <button onclick="aplicarTema('verde')">Tema Verde</button>
+        <h2>2. Kits 3D, Fontes & Animações</h2>
+
+        <label for="layoutModelo">Kit / Layout 3D do GC (15 Modelos)</label>
+        <select id="layoutModelo">
+          <option value="kit1">01. Arena 3D Angulado (Bisellado + Reflexo)</option>
+          <option value="kit2">02. Placar Metálico 3D (Bloco Ordem Profundo)</option>
+          <option value="kit3">03. Broadcast TV 3D (Barra Esportiva Chamfrada)</option>
+          <option value="kit4">04. Rodeio Elite 3D (Borda Dupla & Sombra Alta)</option>
+          <option value="kit5">05. Prisma Flutuante 3D (Perspectiva Lateral)</option>
+          <option value="kit6">06. Neon Arena Noturna 3D (Brilho & Profundidade)</option>
+          <option value="kit7">07. Dourado Campeonato 3D (Acabamento Ouro)</option>
+          <option value="kit8">08. Hexágono Esportivo 3D (Corte Dinâmico)</option>
+          <option value="kit9">09. Faixa Dupla 3D (Competidores Separados)</option>
+          <option value="kit10">10. Minimalista Vidro 3D (Glassmorphism)</option>
+          <option value="kit11">11. Estúdio Live 3D (Alto Contraste TV)</option>
+          <option value="kit12">12. Escudo Country 3D (Bloco Central Forte)</option>
+          <option value="kit13">13. Velocidade / Cronômetro 3D (Inclinação Sport)</option>
+          <option value="kit14">14. Compacto Lateral 3D (Canto Inferior Limpo)</option>
+          <option value="kit15">15. Super Banner 3D (Barra Horizontal Larga)</option>
+        </select>
+
+        <div class="row-2">
+          <div>
+            <label for="animEntrada">Efeito de Entrada</label>
+            <select id="animEntrada">
+              <option value="flip3d" selected>Giro 3D (Flip X)</option>
+              <option value="rotateY3d">Porta 3D Lateral (Rotate Y)</option>
+              <option value="zoom3d">Impacto 3D (Zoom Depth)</option>
+              <option value="slideUp3d">Subida 3D (Slide + Tilt)</option>
+              <option value="slideLeft3d">Deslize Esquerda 3D</option>
+              <option value="bounce3d">Elástico 3D (Pop Arena)</option>
+            </select>
+          </div>
+          <div>
+            <label for="animSaida">Efeito de Saída</label>
+            <select id="animSaida">
+              <option value="flip3d" selected>Giro 3D (Flip X)</option>
+              <option value="rotateY3d">Porta 3D Lateral (Rotate Y)</option>
+              <option value="zoom3d">Recuo 3D (Zoom Out)</option>
+              <option value="slideDown3d">Descida 3D (Slide Down)</option>
+              <option value="slideLeft3d">Saída Esquerda 3D</option>
+              <option value="fade3d">Dissolver 3D</option>
+            </select>
+          </div>
         </div>
 
-        <div class="color-row">
+        <div class="row-2">
+          <div>
+            <label for="fonteTexto">Formato da Letra (Fonte)</label>
+            <select id="fonteTexto">
+              <option value="'Arial Black', Impact, sans-serif" selected>Arial Black / Impacto</option>
+              <option value="Impact, 'Arial Narrow Bold', sans-serif">Impact / Esportiva Alta</option>
+              <option value="'Trebuchet MS', sans-serif">Trebuchet / Moderna</option>
+              <option value="'Segoe UI', Roboto, sans-serif">Segoe UI / Limpa</option>
+              <option value="Verdana, Geneva, sans-serif">Verdana / Larga</option>
+              <option value="Georgia, serif">Georgia / Clássica</option>
+              <option value="'Courier New', monospace">Courier / Placar Digital</option>
+            </select>
+          </div>
+          <div>
+            <label for="escalaGc">Tamanho do GC (<span id="lblEscala">100%</span>)</label>
+            <input type="range" id="escalaGc" min="75" max="135" value="100" />
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 3 -->
+      <div class="card">
+        <h2>3. Cores & Controle no Ar (OBS)</h2>
+        <div class="btn-row">
+          <button onclick="aplicarTema('vermelho')">Vermelho/Ouro</button>
+          <button onclick="aplicarTema('azul')">Azul Arena</button>
+          <button onclick="aplicarTema('verde')">Verde Campo</button>
+          <button onclick="aplicarTema('preto_ouro')">Preto/Ouro</button>
+        </div>
+
+        <div class="row-2">
           <div>
             <label for="corFundo">Fundo Principal</label>
             <input type="color" id="corFundo" value="#111827" />
           </div>
           <div>
-            <label for="corOrdem">Bloco Ordem</label>
+            <label for="corOrdem">Bloco Nº Passada</label>
             <input type="color" id="corOrdem" value="#b91c1c" />
           </div>
           <div>
-            <label for="corDestaque">Destaque / Tag</label>
+            <label for="corDestaque">Borda / Detalhe 3D</label>
             <input type="color" id="corDestaque" value="#f59e0b" />
           </div>
           <div>
-            <label for="corTexto">Cor do Texto</label>
+            <label for="corTexto">Cor das Letras</label>
             <input type="color" id="corTexto" value="#ffffff" />
           </div>
         </div>
 
-        <h2>3. Controle no Ar (OBS)</h2>
         <div class="btn-row">
           <button class="btn-show" onclick="setVisivel(true)">▶ MOSTRAR GC</button>
           <button class="btn-hide" onclick="setVisivel(false)">⏹ ESCONDER GC</button>
-          <button onclick="duplaAnterior()">⬅ Dupla Anterior</button>
-          <button onclick="proximaDupla()">Próxima Dupla ➡</button>
+        </div>
+        <div class="btn-row">
+          <button onclick="duplaAnterior()">⬅ Passada Anterior</button>
+          <button onclick="proximaDupla()">Próxima Passada ➡</button>
         </div>
 
-        <div class="status-box" id="statusBox">
-          Status no OBS: <span class="badge-off" id="txtVisivel">OCULTO</span><br />
-          <span id="txtDuplaAtual">Nenhuma dupla selecionada</span>
+        <div class="status-box">
+          Status no Overlay: <span class="badge-off" id="txtVisivel">OCULTO</span><br />
+          <span id="txtDuplaAtual">Nenhuma passada selecionada</span>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2 id="tituloLista">Ordem de Entrada (0 duplas)</h2>
+      <h2 id="tituloLista">Ordem de Entrada (0 passadas)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>ORD</th>
-              <th>COMPETIDOR (1)</th>
-              <th>COMPETIDOR (2)</th>
+              <th>PASSADA</th>
+              <th>COMPETIDOR (1) — EXIBIÇÃO</th>
+              <th>COMPETIDOR (2) — EXIBIÇÃO</th>
+              <th>NOMES ORIGINAIS NA PLANILHA</th>
               <th>AÇÃO</th>
             </tr>
           </thead>
@@ -166,8 +259,8 @@
   </div>
 
   <script>
-    const CANAL = new BroadcastChannel("gc_ranch_sorting_canal");
-    const STORAGE_KEY = "gc_ranch_sorting_estado_v1";
+    const CANAL = new BroadcastChannel("gc_ranch_sorting_v3_canal");
+    const STORAGE_KEY = "gc_ranch_sorting_v3_estado";
 
     const duplasIniciais = [
       { ord: "01", c1: "IGOR BUENO DE PAULA", c2: "RAFAEL CESTARI" },
@@ -190,8 +283,13 @@
     let estado = {
       visivel: false,
       indiceAtual: 0,
-      evento: "2° ETAPA DO 4° CAMPEONATO NQM17",
-      categoria: "ABERTA LIMITADA TIRA BOI",
+      layout: "kit1",
+      animEntrada: "flip3d",
+      animSaida: "flip3d",
+      fonte: "'Arial Black', Impact, sans-serif",
+      escala: 100,
+      modoNome: "inteligente",
+      limiteNome: 22,
       cores: {
         fundo: "#111827",
         ordem: "#b91c1c",
@@ -201,22 +299,78 @@
       duplas: duplasIniciais
     };
 
+    function formatarNomeCompetidor(nomeBruto) {
+      const limpo = String(nomeBruto || "").trim().replace(/\s+/g, " ");
+      if (!limpo) return "";
+      if (estado.modoNome === "completo") return limpo;
+
+      const partes = limpo.split(" ");
+      if (partes.length === 1) return partes[0];
+
+      const primeiro = partes[0];
+      const segundo = partes[1];
+      const ultimo = partes[partes.length - 1];
+
+      const primeiroSegundo = `${primeiro} ${segundo}`;
+      const primeiroUltimo = `${primeiro} ${ultimo}`;
+      const limite = Number(estado.limiteNome) || 22;
+
+      if (estado.modoNome === "primeiro_ultimo") {
+        return primeiroUltimo;
+      }
+      if (estado.modoNome === "primeiro_segundo") {
+        return primeiroSegundo;
+      }
+      // Modo inteligente: puxa 1º e 2º; se o nome completo ou 1º+2º for longo/quebrar, puxa 1º e último
+      if (limpo.length > limite || primeiroSegundo.length > limite) {
+        return primeiroUltimo;
+      }
+      return primeiroSegundo;
+    }
+
     function getOverlayUrl() {
-      const base = new URL("overlay.html", window.location.href);
-      return base.toString();
+      return new URL("overlay.html", window.location.href).toString();
+    }
+
+    function montarPayloadSincronizado() {
+      const atual = estado.duplas[estado.indiceAtual] || { ord: "01", c1: "", c2: "" };
+      return {
+        visivel: estado.visivel,
+        indiceAtual: estado.indiceAtual,
+        layout: estado.layout,
+        animEntrada: estado.animEntrada,
+        animSaida: estado.animSaida,
+        fonte: estado.fonte,
+        escala: estado.escala,
+        cores: estado.cores,
+        atualFormatado: {
+          ord: atual.ord,
+          c1: formatarNomeCompetidor(atual.c1),
+          c2: formatarNomeCompetidor(atual.c2)
+        }
+      };
     }
 
     function salvarESincronizar() {
-      estado.evento = document.getElementById("nomeEvento").value.trim();
-      estado.categoria = document.getElementById("categoriaProva").value.trim();
+      estado.layout = document.getElementById("layoutModelo").value;
+      estado.animEntrada = document.getElementById("animEntrada").value;
+      estado.animSaida = document.getElementById("animSaida").value;
+      estado.fonte = document.getElementById("fonteTexto").value;
+      estado.escala = Number(document.getElementById("escalaGc").value) || 100;
+      estado.modoNome = document.getElementById("modoNome").value;
+      estado.limiteNome = Number(document.getElementById("limiteNome").value) || 22;
       estado.cores = {
         fundo: document.getElementById("corFundo").value,
         ordem: document.getElementById("corOrdem").value,
         destaque: document.getElementById("corDestaque").value,
         texto: document.getElementById("corTexto").value
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-      CANAL.postMessage({ type: "ESTADO_ATUALIZADO", payload: estado });
+
+      document.getElementById("lblEscala").textContent = `${estado.escala}%`;
+
+      const payload = montarPayloadSincronizado();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ estadoCompleto: estado, overlayPayload: payload }));
+      CANAL.postMessage({ type: "ESTADO_ATUALIZADO", payload });
       renderizarPainel();
     }
 
@@ -226,11 +380,11 @@
       txtVis.className = estado.visivel ? "badge-on" : "badge-off";
 
       const atual = estado.duplas[estado.indiceAtual];
-      document.getElementById("txtDuplaAtual").textContent = atual
-        ? `Selecionada: ORDEM ${atual.ord} — ${atual.c1} / ${atual.c2}`
-        : "Nenhuma dupla selecionada";
+      document.getElementById("txtDuplaAtual").innerHTML = atual
+        ? `Passada <strong>${atual.ord}</strong>: <span class="pill">${formatarNomeCompetidor(atual.c1)}</span> &amp; <span class="pill">${formatarNomeCompetidor(atual.c2)}</span>`
+        : "Nenhuma passada selecionada";
 
-      document.getElementById("tituloLista").textContent = `Ordem de Entrada (${estado.duplas.length} duplas)`;
+      document.getElementById("tituloLista").textContent = `Ordem de Entrada (${estado.duplas.length} passadas)`;
 
       const tbody = document.getElementById("corpoTabela");
       tbody.innerHTML = "";
@@ -239,8 +393,9 @@
         if (idx === estado.indiceAtual) tr.className = "active-row";
         tr.innerHTML = `
           <td><strong>${d.ord}</strong></td>
-          <td>${d.c1}</td>
-          <td>${d.c2}</td>
+          <td><strong>${formatarNomeCompetidor(d.c1)}</strong></td>
+          <td><strong>${formatarNomeCompetidor(d.c2)}</strong></td>
+          <td style="color:#94a3b8;font-size:0.8rem;">${d.c1} / ${d.c2}</td>
           <td><button onclick="selecionarDupla(${idx})">Exibir</button></td>
         `;
         tbody.appendChild(tr);
@@ -286,6 +441,11 @@
         document.getElementById("corOrdem").value = "#15803d";
         document.getElementById("corDestaque").value = "#facc15";
         document.getElementById("corTexto").value = "#ffffff";
+      } else if (tema === "preto_ouro") {
+        document.getElementById("corFundo").value = "#09090b";
+        document.getElementById("corOrdem").value = "#ca8a04";
+        document.getElementById("corDestaque").value = "#fde047";
+        document.getElementById("corTexto").value = "#ffffff";
       }
       salvarESincronizar();
     }
@@ -297,7 +457,7 @@
     function copiarLinkOverlay() {
       const input = document.getElementById("urlOverlay");
       navigator.clipboard?.writeText(input.value);
-      alert("URL do overlay copiada: " + input.value);
+      alert("URL do overlay copiada:\n" + input.value);
     }
 
     document.getElementById("arquivoPlanilha").addEventListener("change", (e) => {
@@ -315,7 +475,7 @@
           const ordRaw = String(r[0] ?? "").trim();
           const c1 = String(r[1] ?? "").trim();
           const c2 = String(r[2] ?? "").trim();
-          if (c1 && c2 && ordRaw.toUpperCase() !== "ORD") {
+          if (c1 && c2 && ordRaw.toUpperCase() !== "ORD" && ordRaw.toUpperCase() !== "PASSADA") {
             const num = ordRaw.replace(/\D/g, "") || String(parsed.length + 1);
             parsed.push({ ord: num.padStart(2, "0"), c1, c2 });
           }
@@ -331,24 +491,42 @@
       reader.readAsArrayBuffer(file);
     });
 
-    ["nomeEvento", "categoriaProva", "corFundo", "corOrdem", "corDestaque", "corTexto"].forEach((id) => {
+    [
+      "layoutModelo", "animEntrada", "animSaida", "fonteTexto", "escalaGc",
+      "modoNome", "limiteNome", "corFundo", "corOrdem", "corDestaque", "corTexto"
+    ].forEach((id) => {
       document.getElementById(id).addEventListener("input", salvarESincronizar);
+      document.getElementById(id).addEventListener("change", salvarESincronizar);
     });
 
-    const salvo = localStorage.getItem(STORAGE_KEY);
-    if (salvo) {
+    // Restaurar estado salvo
+    const salvoRaw = localStorage.getItem(STORAGE_KEY);
+    if (salvoRaw) {
       try {
-        const parsed = JSON.parse(salvo);
-        estado = { ...estado, ...parsed, cores: { ...estado.cores, ...(parsed.cores || {}) } };
+        const parsed = JSON.parse(salvoRaw);
+        if (parsed.estadoCompleto) {
+          estado = {
+            ...estado,
+            ...parsed.estadoCompleto,
+            cores: { ...estado.cores, ...(parsed.estadoCompleto.cores || {}) }
+          };
+        }
       } catch (_) {}
     }
-    document.getElementById("nomeEvento").value = estado.evento;
-    document.getElementById("categoriaProva").value = estado.categoria;
+
+    document.getElementById("layoutModelo").value = estado.layout;
+    document.getElementById("animEntrada").value = estado.animEntrada;
+    document.getElementById("animSaida").value = estado.animSaida;
+    document.getElementById("fonteTexto").value = estado.fonte;
+    document.getElementById("escalaGc").value = estado.escala;
+    document.getElementById("modoNome").value = estado.modoNome;
+    document.getElementById("limiteNome").value = estado.limiteNome;
     document.getElementById("corFundo").value = estado.cores.fundo;
     document.getElementById("corOrdem").value = estado.cores.ordem;
     document.getElementById("corDestaque").value = estado.cores.destaque;
     document.getElementById("corTexto").value = estado.cores.texto;
     document.getElementById("urlOverlay").value = getOverlayUrl();
+
     renderizarPainel();
     salvarESincronizar();
   </script>

@@ -1,16 +1,15 @@
-# Publicação Web — GC Ranch Sorting
+# GC Ranch Sorting — Web Overlay 3D (Versão Final)
 
-## Arquivos incluídos
-- `index.html`: Painel de controle web (substitui o antigo `painel.html`).
-- `overlay.html`: Camada transparente de overlay para transmissão (substitui o antigo `gc.html`).
-- `INSTRUCOES.md`: Este guia.
+## Arquivos do Pacote
+- `index.html`: Painel de controle web com 15 kits de layout 3D, efeitos de entrada e saída 3D, seleção de fontes, cores e regra automática de nomes.
+- `overlay.html`: Tela transparente do GC para o OBS Studio exibindo exclusivamente o **número da passada** e os **dois competidores**.
+- `INSTRUCOES.md`: Este guia de uso.
 
-## Como subir para um site
-1. Coloque `index.html` e `overlay.html` na pasta raiz pública do seu site (ex.: `public_html/`, GitHub Pages, Netlify ou Vercel).
-2. Acesse `https://seu-dominio.com/` para abrir o painel (`index.html`).
-3. Clique em **Abrir Prévia do GC** (abre `https://seu-dominio.com/overlay.html`).
+## Regra de Exibição dos Nomes
+- O GC exibe somente o **número da passada** e os **dois competidores**.
+- Por padrão (**Modo Inteligente**), puxa o **1º e o 2º nome**; quando o nome for longo (acima do limite escolhido no painel), puxa automaticamente o **1º e o último nome** para nunca quebrar linha no GC.
 
-## Como usar no OBS Studio
-1. No OBS, adicione uma fonte **Navegador (Browser)**.
-2. Informe a URL `https://seu-dominio.com/overlay.html` (largura `1920`, altura `1080`).
-3. Mantenha o painel (`index.html`) e o overlay (`overlay.html`) abertos no **mesmo navegador** no computador da transmissão para que `BroadcastChannel` e `localStorage` sincronizem instantaneamente.
+## Como atualizar no GitHub Pages
+1. Extraia os 3 arquivos deste ZIP.
+2. No repositório `sistemanslive/gcnslive`, clique em **Add file** > **Upload files**, arraste os novos `index.html`, `overlay.html` e `INSTRUCOES.md` e clique em **Commit changes**.
+3. Atualize o painel e a fonte de navegador no OBS.

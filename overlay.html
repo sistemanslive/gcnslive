@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overlay GC — Ranch Sorting</title>
+  <title>Overlay 3D — GC Ranch Sorting</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -13,128 +13,334 @@
       height: 100%;
       background: transparent !important;
       overflow: hidden;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    .gc-wrapper {
+
+    .palco-3d {
       position: fixed;
       left: 48px;
       bottom: 48px;
-      max-width: 920px;
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      perspective: 1200px;
+      transform-origin: bottom left;
       pointer-events: none;
     }
-    .gc-wrapper.visivel {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .gc-topo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 8px 8px 0 0;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .gc-corpo {
+
+    .gc-card-3d {
       display: flex;
       align-items: stretch;
-      border-radius: 0 10px 10px 10px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transform-style: preserve-3d;
+      opacity: 0;
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s ease,
+        box-shadow 0.4s ease;
+      will-change: transform, opacity;
+      position: relative;
     }
-    .gc-ordem {
+
+    /* ESTADOS DE ENTRADA E SAÍDA 3D */
+    .gc-card-3d.oculto.saida-flip3d { transform: rotateX(-85deg) translateY(30px) scale(0.95); opacity: 0; }
+    .gc-card-3d.oculto.saida-rotateY3d { transform: rotateY(-80deg) translateX(-60px); opacity: 0; }
+    .gc-card-3d.oculto.saida-zoom3d { transform: translateZ(-260px) scale(0.7); opacity: 0; }
+    .gc-card-3d.oculto.saida-slideDown3d { transform: translateY(70px) rotateX(25deg); opacity: 0; }
+    .gc-card-3d.oculto.saida-slideLeft3d { transform: translateX(-110%) rotateY(20deg); opacity: 0; }
+    .gc-card-3d.oculto.saida-fade3d { transform: translateZ(-40px) scale(0.98); opacity: 0; }
+
+    .gc-card-3d.preparar-flip3d { transform: rotateX(85deg) translateY(25px); opacity: 0; }
+    .gc-card-3d.preparar-rotateY3d { transform: rotateY(80deg) translateX(-60px); opacity: 0; }
+    .gc-card-3d.preparar-zoom3d { transform: translateZ(240px) scale(1.22); opacity: 0; }
+    .gc-card-3d.preparar-slideUp3d { transform: translateY(75px) rotateX(-25deg); opacity: 0; }
+    .gc-card-3d.preparar-slideLeft3d { transform: translateX(-110%) rotateY(-20deg); opacity: 0; }
+    .gc-card-3d.preparar-bounce3d { transform: scale(0.65) rotateX(35deg); opacity: 0; }
+
+    .gc-card-3d.visivel {
+      opacity: 1;
+      transform: rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    }
+
+    /* ESTRUTURA BASE (SOMENTE NÚMERO DA PASSADA E DOIS COMPETIDORES) */
+    .bloco-passada {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
-      padding: 10px 18px;
+      justify-content: center;
       min-width: 112px;
+      padding: 14px 22px;
+      font-size: 40px;
       font-weight: 900;
+      letter-spacing: 0.02em;
+      position: relative;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.45);
     }
-    .gc-ordem span { font-size: 11px; letter-spacing: 0.08em; opacity: 0.9; }
-    .gc-ordem strong { font-size: 28px; line-height: 1.05; }
-    .gc-competidores {
+
+    .bloco-nomes {
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 6px;
-      padding: 12px 22px;
-      min-width: 420px;
+      padding: 12px 26px;
+      min-width: 440px;
+      position: relative;
     }
-    .competidor {
-      font-size: 21px;
-      font-weight: 800;
-      line-height: 1.15;
+
+    .linha-competidor {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.12;
       text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .competidor small {
-      opacity: 0.7;
-      font-size: 14px;
-      margin-right: 6px;
+
+    .num-comp {
+      font-size: 16px;
+      opacity: 0.85;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.28);
     }
+
+    /* Reflexo 3D sutil no topo */
+    .gc-card-3d::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 48%, rgba(0,0,0,0.22) 100%);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* ================= 15 KITS DE LAYOUT 3D ================= */
+    /* Kit 01: Arena 3D Angulado */
+    .kit1 {
+      border-radius: 10px;
+      overflow: hidden;
+      border-bottom: 5px solid var(--c-destaque);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.55), 0 4px 0 rgba(0,0,0,0.4);
+    }
+    .kit1 .bloco-passada { clip-path: polygon(0 0, 100% 0, 88% 100%, 0% 100%); padding-right: 30px; }
+
+    /* Kit 02: Placar Metálico 3D */
+    .kit2 {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--c-destaque);
+      box-shadow: 0 18px 36px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .kit2 .bloco-passada { border-right: 3px solid var(--c-destaque); }
+
+    /* Kit 03: Broadcast TV 3D */
+    .kit3 {
+      border-radius: 4px 18px 4px 18px;
+      overflow: hidden;
+      border-left: 8px solid var(--c-destaque);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.55);
+    }
+
+    /* Kit 04: Rodeio Elite 3D */
+    .kit4 {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid var(--c-destaque);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.5), 0 18px 35px rgba(0,0,0,0.65);
+    }
+    .kit4 .bloco-passada { font-size: 44px; }
+
+    /* Kit 05: Prisma Flutuante 3D */
+    .kit5 {
+      border-radius: 10px;
+      overflow: hidden;
+      transform-origin: left center;
+      box-shadow: -10px 16px 30px rgba(0,0,0,0.6);
+      border-top: 4px solid var(--c-destaque);
+    }
+    .kit5.visivel { transform: rotateY(8deg) rotateX(2deg); }
+
+    /* Kit 06: Neon Arena Noturna 3D */
+    .kit6 {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--c-destaque);
+      box-shadow: 0 0 22px var(--c-destaque), 0 14px 32px rgba(0,0,0,0.7);
+    }
+
+    /* Kit 07: Dourado Campeonato 3D */
+    .kit7 {
+      border-radius: 8px;
+      overflow: hidden;
+      border-top: 4px solid var(--c-destaque);
+      border-bottom: 4px solid var(--c-destaque);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.6);
+    }
+
+    /* Kit 08: Hexágono Esportivo 3D */
+    .kit8 {
+      clip-path: polygon(18px 0%, 100% 0%, calc(100% - 18px) 100%, 0% 100%);
+      padding-left: 10px;
+      padding-right: 14px;
+      box-shadow: 0 16px 30px rgba(0,0,0,0.55);
+    }
+
+    /* Kit 09: Faixa Dupla 3D (Competidores Separados) */
+    .kit9 {
+      gap: 8px;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .kit9::after { display: none; }
+    .kit9 .bloco-passada {
+      border-radius: 10px;
+      border-bottom: 4px solid var(--c-destaque);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    }
+    .kit9 .bloco-nomes {
+      background: transparent !important;
+      padding: 0;
+      gap: 6px;
+    }
+    .kit9 .linha-competidor {
+      background: var(--c-fundo);
+      padding: 9px 22px;
+      border-radius: 8px;
+      border-left: 5px solid var(--c-destaque);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.45);
+    }
+
+    /* Kit 10: Minimalista Vidro 3D */
+    .kit10 {
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+    }
+
+    /* Kit 11: Estúdio Live 3D */
+    .kit11 {
+      border-radius: 6px;
+      overflow: hidden;
+      border-right: 8px solid var(--c-destaque);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.6);
+    }
+    .kit11 .linha-competidor:first-child {
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      padding-bottom: 6px;
+    }
+
+    /* Kit 12: Escudo Country 3D */
+    .kit12 {
+      border-radius: 20px 6px 20px 6px;
+      overflow: hidden;
+      border: 2px solid var(--c-destaque);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.58);
+    }
+
+    /* Kit 13: Velocidade / Cronômetro 3D */
+    .kit13 {
+      border-radius: 8px;
+      overflow: hidden;
+      border-bottom: 5px solid var(--c-destaque);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.55);
+    }
+    .kit13.visivel { transform: skewX(-7deg); }
+
+    /* Kit 14: Compacto Lateral 3D */
+    .kit14 {
+      border-radius: 10px;
+      overflow: hidden;
+      border-left: 6px solid var(--c-destaque);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    }
+    .kit14 .bloco-passada { min-width: 88px; font-size: 32px; padding: 10px 16px; }
+    .kit14 .bloco-nomes { min-width: 340px; padding: 10px 18px; }
+    .kit14 .linha-competidor { font-size: 21px; }
+
+    /* Kit 15: Super Banner 3D */
+    .kit15 {
+      border-radius: 12px;
+      overflow: hidden;
+      border-top: 4px solid var(--c-destaque);
+      border-bottom: 4px solid var(--c-destaque);
+      box-shadow: 0 18px 38px rgba(0,0,0,0.6);
+    }
+    .kit15 .bloco-nomes { min-width: 560px; padding: 14px 32px; }
+    .kit15 .linha-competidor { font-size: 27px; }
   </style>
 </head>
 <body>
-  <div id="gcBox" class="gc-wrapper">
-    <div id="gcTopo" class="gc-topo">
-      <span id="gcCategoria">ABERTA LIMITADA TIRA BOI</span>
-      <span>•</span>
-      <span id="gcEvento">2° ETAPA DO 4° CAMPEONATO NQM17</span>
-    </div>
-    <div class="gc-corpo" id="gcCorpo">
-      <div id="gcOrdemBox" class="gc-ordem">
-        <span>ORDEM</span>
-        <strong id="gcOrdemNum">01</strong>
-      </div>
-      <div class="gc-competidores">
-        <div class="competidor" id="gcComp1"><small>(1)</small>IGOR BUENO DE PAULA</div>
-        <div class="competidor" id="gcComp2"><small>(2)</small>RAFAEL CESTARI</div>
+  <div class="palco-3d" id="palco3d">
+    <div id="gcCard" class="gc-card-3d kit1 oculto saida-flip3d">
+      <div class="bloco-passada" id="gcPassada">01</div>
+      <div class="bloco-nomes" id="gcNomes">
+        <div class="linha-competidor" id="gcComp1"><span class="num-comp">1</span><span>IGOR BUENO</span></div>
+        <div class="linha-competidor" id="gcComp2"><span class="num-comp">2</span><span>RAFAEL CESTARI</span></div>
       </div>
     </div>
   </div>
 
   <script>
-    const CANAL = new BroadcastChannel("gc_ranch_sorting_canal");
-    const STORAGE_KEY = "gc_ranch_sorting_estado_v1";
+    const CANAL = new BroadcastChannel("gc_ranch_sorting_v3_canal");
+    const STORAGE_KEY = "gc_ranch_sorting_v3_estado";
+    let ultimoVisivel = null;
 
-    function aplicarEstado(estado) {
-      if (!estado) return;
-      const box = document.getElementById("gcBox");
-      const cores = estado.cores || {
+    function aplicarEstado(payload) {
+      if (!payload) return;
+      const palco = document.getElementById("palco3d");
+      const card = document.getElementById("gcCard");
+      const blocoPassada = document.getElementById("gcPassada");
+      const blocoNomes = document.getElementById("gcNomes");
+
+      const cores = payload.cores || {
         fundo: "#111827",
         ordem: "#b91c1c",
         destaque: "#f59e0b",
         texto: "#ffffff"
       };
 
-      box.classList.toggle("visivel", Boolean(estado.visivel));
+      const escala = (Number(payload.escala) || 100) / 100;
+      palco.style.transform = `scale(${escala})`;
 
-      const topo = document.getElementById("gcTopo");
-      topo.style.background = cores.destaque;
-      topo.style.color = "#111827";
+      card.style.setProperty("--c-fundo", cores.fundo);
+      card.style.setProperty("--c-ordem", cores.ordem);
+      card.style.setProperty("--c-destaque", cores.destaque);
+      card.style.setProperty("--c-texto", cores.texto);
 
-      const corpo = document.getElementById("gcCorpo");
-      corpo.style.background = cores.fundo;
-      corpo.style.color = cores.texto;
+      card.style.fontFamily = payload.fonte || "'Arial Black', Impact, sans-serif";
+      card.style.background = cores.fundo;
+      card.style.color = cores.texto;
 
-      const ordemBox = document.getElementById("gcOrdemBox");
-      ordemBox.style.background = cores.ordem;
-      ordemBox.style.color = cores.texto;
+      blocoPassada.style.background = cores.ordem;
+      blocoPassada.style.color = cores.texto;
 
-      document.getElementById("gcCategoria").textContent = estado.categoria || "";
-      document.getElementById("gcEvento").textContent = estado.evento || "";
+      blocoNomes.style.background = cores.fundo;
+      blocoNomes.style.color = cores.texto;
 
-      const lista = Array.isArray(estado.duplas) ? estado.duplas : [];
-      const atual = lista[estado.indiceAtual || 0] || { ord: "01", c1: "", c2: "" };
+      const atual = payload.atualFormatado || { ord: "01", c1: "", c2: "" };
+      blocoPassada.textContent = atual.ord || "01";
+      document.getElementById("gcComp1").innerHTML = `<span class="num-comp">1</span><span>${atual.c1 || ""}</span>`;
+      document.getElementById("gcComp2").innerHTML = `<span class="num-comp">2</span><span>${atual.c2 || ""}</span>`;
 
-      document.getElementById("gcOrdemNum").textContent = atual.ord || "01";
-      document.getElementById("gcComp1").innerHTML = `<small>(1)</small>${atual.c1 || ""}`;
-      document.getElementById("gcComp2").innerHTML = `<small>(2)</small>${atual.c2 || ""}`;
+      const layout = payload.layout || "kit1";
+      const entrada = payload.animEntrada || "flip3d";
+      const saida = payload.animSaida || "flip3d";
+      const visivel = Boolean(payload.visivel);
+
+      if (visivel) {
+        if (ultimoVisivel === false || ultimoVisivel === null) {
+          card.className = `gc-card-3d ${layout} preparar-${entrada}`;
+          void card.offsetWidth;
+          requestAnimationFrame(() => {
+            card.className = `gc-card-3d ${layout} visivel`;
+          });
+        } else {
+          card.className = `gc-card-3d ${layout} visivel`;
+        }
+      } else {
+        card.className = `gc-card-3d ${layout} oculto saida-${saida}`;
+      }
+
+      ultimoVisivel = visivel;
     }
 
     CANAL.onmessage = (event) => {
@@ -145,13 +351,19 @@
 
     window.addEventListener("storage", (event) => {
       if (event.key === STORAGE_KEY && event.newValue) {
-        try { aplicarEstado(JSON.parse(event.newValue)); } catch (_) {}
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (parsed.overlayPayload) aplicarEstado(parsed.overlayPayload);
+        } catch (_) {}
       }
     });
 
-    const inicial = localStorage.getItem(STORAGE_KEY);
-    if (inicial) {
-      try { aplicarEstado(JSON.parse(inicial)); } catch (_) {}
+    const inicialRaw = localStorage.getItem(STORAGE_KEY);
+    if (inicialRaw) {
+      try {
+        const parsed = JSON.parse(inicialRaw);
+        if (parsed.overlayPayload) aplicarEstado(parsed.overlayPayload);
+      } catch (_) {}
     }
   </script>
 </body>
